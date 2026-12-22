@@ -1,0 +1,52 @@
+name: Gunluk ilan isleme
+on:
+  push:
+    branches: [main]
+    paths: [ilanlar.js]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: gunluk
+  cancel-in-progress: false
+jobs:
+  isle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Belediye ve diger kurum ilanlarini oku
+        run: |
+          if git fetch -q --depth 1 origin ham; then
+            mkdir -p /tmp/ham && git archive FETCH_HEAD | tar -x -C /tmp/ham
+            npm install --prefix arac --no-save --ignore-scripts --no-audit --no-fund pdfjs-dist@4.10.38
+            node arac/isle.mjs /tmp/ham
+          else
+            echo "Henuz ham dosya yok, atlandi."
+          fi
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kamu.js
+          if [ -f islenen.txt ]; then git add islenen.txt; fi
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Portal ilanlari islendi"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi
+      - name: Siteyi yenile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Site yenileme istegi kabul edilmedi."
+      - name: Uyelere bildir
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_GIZLI: ${{ secrets.SUPABASE_GIZLI }}
+          BREVO_ANAHTAR: ${{ secrets.BREVO_ANAHTAR }}
+          GONDEREN: ${{ secrets.GONDEREN }}
+        run: node arac/bildir.mjs
