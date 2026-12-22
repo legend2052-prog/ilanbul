@@ -14,7 +14,7 @@ export function satirla(items){const L=[];for(const t of items){if(!t.str||!t.st
   L.sort((a,b)=>b.y-a.y);
   // bitişik parçalar tek kelimedir ("fak" + "ültelerin"), arada boşluk varsa ayrı tutulur
   L.forEach(l=>{l.t.sort((a,b)=>a[0]-b[0]);const o=[];for(const t of l.t){const p=o[o.length-1];if(p&&t[0]-p[2]<1.2){p[1]+=t[1];p[2]=Math.max(p[2],t[2])}else o.push([...t])}l.t=o.map(t=>[Math.round(t[0]),t[1].replace(/\s+/g," ").trim()]).filter(t=>t[1])});return L.filter(l=>l.t.length)}
-const BASLIK=/^(sıra|no|s\.?\s?no|kadro|kadrosu|pozisyon|unvanı?|hizmet|sınıfı?|derecesi?|adedi?|niteliği?|nitelikleri|cinsiyeti?|kpss|puan|türü|taban|puanı|asgari|en az)$/;
+const BASLIK=/^(sıra|no|s\.?\s?no|kadro|kadrosu|pozisyon|[uü]nvanı?|hizmet|sınıfı?|derecesi?|adedi?|niteliği?|nitelikleri|cinsiyeti?|kpss|puan|türü|taban|puanı|asgari|en az)$/;
 export function cozumle(sayfalar,meta){
   const S=[];sayfalar.forEach((L,s)=>L.forEach(l=>S.push({y:l.y-s*1200,t:l.t})));
   const duz=S.map(l=>l.t.map(t=>t[1]).join(" ")).join("\n").replace(/[ \t]+/g," "),T=duz.replace(/\n/g," ");
@@ -27,9 +27,9 @@ export function cozumle(sayfalar,meta){
   if(m=T.match(/erkeklerde en az\s*1[.,]\s?(\d{2})\s*(?:metre|m|cm)?[^0-9]{0,40}kadınlarda en az\s*1[.,]\s?(\d{2})/i))ek.push("Erkeklerde en az 1"+m[1]+" cm, kadınlarda en az 1"+m[2]+" cm boyunda olmak");
   if(/boyun(un)? 1 metreden fazla[^.]{0,120}10\s*(\([^)]*\)\s*)?(kg|kilogram)/i.test(T))ek.push("Boyun 1 metreden fazla kısmı ile kilosu arasında 10 kg'dan fazla fark olmamak");
   // tablo
-  const alt=[],hi=S.findIndex(l=>l.t.some(t=>/nitel/i.test(kc(t[1]))&&t[1].length<40)&&S.some(q=>Math.abs(q.y-l.y)<45&&q.t.some(t=>/unvan/.test(kc(t[1])))));
+  const alt=[],hi=S.findIndex(l=>l.t.some(t=>/nitel/i.test(kc(t[1]))&&t[1].length<40)&&S.some(q=>Math.abs(q.y-l.y)<45&&q.t.some(t=>/[uü]nvan/.test(kc(t[1])))));
   if(hi>=0){const hy=S[hi].y,H=S.filter(l=>Math.abs(l.y-hy)<45).flatMap(l=>l.t),hx=(re,d)=>{const a=H.filter(t=>re.test(kc(t[1]))&&t[1].length<40).map(t=>t[0]);return a.length?a[a.length-1]:d};
-    const xU=hx(/unvan/,60),xS=hx(/sınıf/,xU+60),xA=hx(/^(kadro )?ade/,hx(/adedi|adet/,xS+80)),xN=S[hi].t.find(t=>/nitel/.test(kc(t[1])))[0],xC=hx(/cinsiyet/,xN+130),xP=hx(/tür/,xC+50);
+    const xU=hx(/[uü]nvan/,60),xS=hx(/sınıf/,xU+60),xA=hx(/^(kadro )?ade/,hx(/adedi|adet/,xS+80)),xN=S[hi].t.find(t=>/nitel/.test(kc(t[1])))[0],xC=hx(/cinsiyet/,xN+130),xP=hx(/tür/,xC+50);
     let son=S.length;for(let q=hi+1;q<S.length;q++){const s=S[q].t.map(t=>t[1]).join(" ");if(S[q].y<hy-10&&(/^(\S+ ){0,3}(BAŞVURU|GENEL|ÖZEL|ARANAN)\b.*ŞART/i.test(s)||(S[q].t[0][0]<xS-5&&S[q].t[0][1].length>45))){son=q;break}}
     const G=S.slice(hi+1,son).filter(l=>l.y<hy-4&&!l.t.every(t=>kc(t[1]).split(" ").every(w=>BASLIK.test(w)))),an=[];
     G.forEach((l,q)=>{const t=l.t.find(t=>t[0]>xC-5&&/^(KPSS\s?)?\(?P\s?-?\d{1,3}\)?/.test(t[1]));if(t&&!an.some(a=>Math.abs(G[a.q].y-l.y)<9))an.push({q,tur:t[1].match(/P\s?-?(\d{1,3})/)[1],x:t[0]})});
