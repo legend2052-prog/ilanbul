@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>İlan Bul</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Kamu personeli ilanlarını niteliklerine göre eşleştiren deneme sitesi. Resmî bir site değildir.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f3f3f3);--mut:light-dark(#5a5a5a,#b0b0b0);--line:light-dark(#d6d6d6,#3a3a3a);--red:light-dark(#c4122f,#ff6b7d)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+h1,h2,h3,p{margin:0}.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}a{color:inherit}
+header{background:light-dark(#c4122f,#8f0c21);color:#fff;padding-block:22px}h1{font-size:clamp(26px,4vw,40px);line-height:1.1}
+.cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px;border-top:3px solid #fff;padding-top:10px}.cnt b{display:block;font-size:clamp(28px,5vw,50px);line-height:1}
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;padding-block:24px 48px;align-items:start}@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label,.f{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}.a{grid-column:1/-1}
+input:not([type=checkbox]),select,button{font:inherit;font-weight:400;font-size:16px;min-height:42px;width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:inherit}
+.ck{display:flex;gap:10px;align-items:center;min-height:36px}input[type=checkbox]{width:20px;height:20px;accent-color:#c4122f;flex:none}
+.br{display:flex;flex-wrap:wrap;gap:6px}.br button{width:auto;font-size:14px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#iller{max-height:260px;overflow:auto;border:1px solid var(--line);padding:4px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#iller label{display:flex;gap:8px;align-items:center;font-weight:400;min-height:34px}
+.sec{border-top:4px solid var(--ink);padding-top:10px;margin-bottom:28px}h2,summary.b{font-size:21px;font-weight:700}summary{cursor:pointer}
+.k{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;padding-block:14px;border-bottom:1px solid var(--line)}.k .n{font-size:26px;font-weight:700;line-height:1.1}.n small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+h3{font-size:17px}ul{margin:6px 0;padding-left:18px;font-size:15px}.t,.k details{font-size:14px;margin-top:4px}.mut{color:var(--mut);font-size:14px}.hot{color:var(--red);font-weight:700}.yeni{background:var(--red);color:var(--bg);font-size:13px;padding:1px 7px;border-radius:3px}
+#git{display:none}@media(max-width:860px){#git{display:block;position:sticky;bottom:0;background:var(--ink);color:var(--bg);text-align:center;padding:14px;font-weight:700;text-decoration:none;margin-inline:-16px;grid-column:1/-1}}
+</style></head><body>
+<header><div class="w"><h1>Bilgilerini gir, uyan kamu ilanlarını gör</h1><p id="bilgi"></p><div class="cnt"><div><b id="c1"></b>uygun</div><div><b id="c2"></b>belgesi eksik</div><div><b id="c3"></b>kontrol et</div><div><b id="c4"></b>uygun değil</div></div></div></header>
+<main class="w"><form id="f" onsubmit="return false">
+<label class="a">Mezuniyet<select id="ogr"><option value="">Seçiniz</option><option value="0">İlkokul</option><option value="1">Ortaokul</option><option value="2">Lise</option><option value="3">Ön lisans</option><option value="4">Lisans</option></select></label>
+<label class="a">Bölüm / lise alanı<input id="bol" placeholder="Örnek: çocuk gelişimi"></label>
+<label>2026 KPSS puanı<input id="puan" type="number" step="0.01" min="0" max="100"></label><label>Doğum tarihi<input id="dogum" type="date"></label>
+<label>Cinsiyet<select id="cins"><option value="">Seçilmedi</option><option value="K">Kadın</option><option value="E">Erkek</option></select></label><label>Boy (cm)<input id="boy" type="number" min="120" max="220"></label>
+<label>Güvenlik kartı<select id="kart"><option value="0">Yok</option><option value="1">Silahsız</option><option value="2">Silahlı</option></select></label><label>Deneyim (yıl)<input id="den" type="number" min="0" max="45"></label>
+<label class="a">İkamet ettiği il<select id="ikamet"><option value="">Seçilmedi</option></select></label>
+<div class="f a">Ehliyet<div class="br" id="ehl"></div></div>
+<label class="ck a"><input type="checkbox" id="vard">Vardiyalı çalışabilir</label><label class="ck a"><input type="checkbox" id="ogrenci">Örgün öğretimde öğrenci</label>
+<div class="f a"><span>Çalışmak istediği iller: <span id="ilo"></span></span><div class="br"><button type="button" id="hep">Tüm iller</button><button type="button" id="hic">Temizle</button></div><details><summary>Tek tek seç</summary><div id="iller"></div></details></div>
+<a id="git" href="#sonuc">Sonuçları gör</a>
+<p class="a mut">Girdiğin bilgiler yalnızca bu tarayıcıda kalır, bize gönderilmez.</p>
+</form><div id="sonuc">
+<p id="bos" style="font-size:18px;padding-bottom:20px">Başlamak için mezuniyetini seç, sonra KPSS puanını ve doğum tarihini gir.</p><div id="liste">
+<section class="sec"><h2>Uygun</h2><p class="mut">Programın ilanda okuduğu bütün şartlar tutuyor.</p><div id="l1"></div></section>
+<section class="sec"><h2>Belgesi eksik</h2><p class="mut">Yazan belge veya ehliyet varsa başvurabilir.</p><div id="l2"></div></section>
+<section class="sec"><h2>Kontrol et</h2><p class="mut">Engel görünmüyor ama yazan maddeye bakmak gerekiyor.</p><div id="l3"></div></section>
+<section class="sec" id="osym"><h2>ÖSYM KPSS tercihi</h2><div id="l5"></div></section>
+<details class="sec"><summary class="b">Program okuyamadı (<span id="c6"></span>)</summary><p class="mut">Mezuniyet şartı metinde bulunamadı. Tamamlanana kadar kimseye önerilmez.</p><div id="l6"></div></details>
+<details class="sec"><summary class="b">Uygun değil</summary><div id="l4"></div></details>
+<p class="mut"><b>Bu bir deneme sitesidir, resmî bir kurumla bağlantısı yoktur.</b> Kaynak: Kariyer Kapısı (kariyerkapisi.gov.tr). Bütün kamu ilanlarını kapsamaz. Şartlar otomatik okunur, hata olabilir. Başvurmadan önce ilanın aslını okuyun. Vatandaşlık, askerlik ve adli sicil gibi genel şartlar kontrol edilmez.</p>
+</div></div></main>
+<script src="ilanlar.js"></script>
+<script>
+const ILLER="Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkari,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kırıkkale,Kırklareli,Kırşehir,Kilis,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak".split(",");
+const kc=s=>(s||"").toLocaleLowerCase("tr").replace(/[’‘`´]/g,"'").replace(/â/g,"a").replace(/î/g,"i").replace(/û/g,"u");
+const temiz=s=>(s||"").replace(/&#91;/g,"(").replace(/&#93;/g,")").replace(/\[\/?[a-z*]+(=[^\]]*)?\]/gi,"").replace(/[ \t\u00a0]+/g," ").replace(/\s*\n\s*/g,"\n").trim();
+const SAYI={bir:1,iki:2,"üç":3,"dört":4,"beş":5,"altı":6};
+// Bir kadronun metninden şartları çıkarır. r.al: her şartın ilandaki cümlesi, r.not: okunamayanlar
+function ayikla(a,i,tek){
+ const T=temiz(a.ilanMetni),S=T.split("\n").filter(Boolean),k=S.map(kc),b=kc(a.ilanBaslik+" "+(a.unvan||"")),IT=temiz(i.ilanMetni),r={not:[],al:{}};
+ let oz=0;k.forEach((x,q)=>{if(/özel şartlar/.test(x)&&x.length<60)oz=q});
+ // önce özel şartlar bölümüne, yoksa metnin tamamına bakar
+ const bul=f=>{let n=k.findIndex((x,q)=>q>=oz&&f(x));if(n<0)n=k.findIndex(f);return n<0?null:n},al=(ad,n)=>{r.al[ad]=S[n].slice(0,260)};
+ let n,m;
+ n=bul(x=>/(?:kpss\s?|\(|\b)p\s?(\d{1,3})\b.{0,90}?(?:en az|asgari)\s*(\d{2})/.test(x));
+ if(n!=null){m=k[n].match(/(?:kpss\s?|\(|\b)p\s?(\d{1,3})\b.{0,90}?(?:en az|asgari)\s*(\d{2})/);r.tur="P"+m[1];r.p=+m[2];al("puan",n)}
+ else if(m=(T.match(/KPSS\s*\(?\s*P\s?(94|93|3)\b/i)||tek&&IT.match(/KPSS\s*\(?\s*P\s?(94|93)\b/i))){const hep=new Set([...(T+IT).matchAll(/KPSS\s*\(?\s*P\s?(94|93|3)\b/gi)].map(q=>q[1]));if(hep.size==1)r.tur="P"+m[1]}
+ r.o=r.tur=="P94"?2:r.tur=="P93"?3:r.tur?4:null;
+ n=bul(x=>/mezun/.test(x)&&!/mezuniyet (tarihi|notu)|mezuniyeti bulunma|öğrencisi|mezun olan adaylar başvuru yapamaz/.test(x));
+ if(n!=null){const x=k[n];al("mezuniyet",n);
+  if(r.o==null)r.o=/ön\s?lisans/.test(x)?3:/lise|orta\s?öğretim/.test(x)?2:/lisans|fakülte|yükseköğretim|bölüm|yıllık/.test(x)?4:/ilkokul|ortaokul|ilköğretim/.test(x)?0:null;
+  if(!r.tur&&/en az (lise|ilkokul|ortaokul|ilköğretim)/.test(x))r.enaz=1;
+  r.herhangi=/herhangi bir(?![a-zçğıöşü])|eğitim veren bölümleri ile|(lise|orta\s?öğretim)\s*(\(lise ve dengi\)|ve dengi( okul)?)\)?\s*(kurumlarından |okul )?mezun|orta\s?öğretim (kurumlarından )?\(lise ve dengi\)/.test(x)&&!/dallar(ı|ından)|alanının/.test(x)||/herhangi bir alanından/.test(x)}
+ else{ // kadro metninde yoksa ilanın genelindeki ortak mezuniyet şartına bakar
+  const G=IT.split("\n").filter(x=>{const y=kc(x);return/mezun olma|bitirmiş olma|eğitimi veren|lisansüstü (öğrenim|eğitim)/.test(y)&&!/denkliği ilgili|mezuniyet belge|mezun olup denklik|transkript/.test(y)}),d=new Set(G.map(x=>{const y=kc(x);return/ön\s?lisans/.test(y)?3:/lise|orta\s?öğretim/.test(y)?2:/lisans|fakülte|dört yıllık/.test(y)?4:9}));d.delete(9);
+  if(d.size==1&&(r.o==null||d.has(r.o))){r.o=[...d][0];r.al.mezuniyet=G.map(x=>x.slice(0,600)).join(" / ");r.herhangi=G.some(x=>/herhangi bir (alan|lisans|ön\s?lisans|orta\s?öğretim)/.test(kc(x)))}
+  else r.okunamadi=1}
+ if(r.o==null)r.okunamadi=1;
+ r.kpssYok=!r.tur&&!/kpss|kamu personel(i)? seçme/i.test(T+IT);
+ if(!r.p&&!r.kpssYok)r.not.push(r.tur?"KPSS "+r.tur+" sırası var ama taban puan yazmıyor.":"KPSS şartı metinden okunamadı.");
+ const yasBul=(kk,SS)=>{for(let q=0;q<kk.length;q++){const x=kk[q];let t=x.match(/(\d{2})[./](\d{2})[./](\d{4})\s*(?:tarihi(?:nden)?)?\s*(?:ve|veya)?\s*(?:daha\s*)?sonra/);if(t&&/doğ/.test(x))return{dt:t[3]+"-"+t[2]+"-"+t[1],s:SS[q]};
+  t=x.match(/(\d{2})\s*(?:\([^)]*\))?\s*yaş(?:ını|ından)\s*(doldurmamış|tamamlamamış|bitirmemiş|gün almamış)/);if(t)return{y:+t[1]-(t[2]=="gün almamış"?1:0),gun:t[2]=="gün almamış",ref:/ilk başvuru|başvurunun ilk/.test(x)?"bas":/ocak ayının/.test(x)?"ocak":"bit",s:SS[q]}}};
+ r.yas=yasBul(k,S);if(r.yas)r.al["yaş"]=r.yas.s.slice(0,260);
+ else{const G=IT.split("\n").filter(Boolean);r.yasGenel=yasBul(G.map(kc),G)}
+ const cb=/kadın\s*[\/-]\s*erkek|erkek\s*[\/-]\s*kadın/.test(b);n=bul(x=>/cinsiyet(i)?\s*:?\s*(kadın|erkek)(?!\s*[\/-])|^[\W\d]*(kadın|erkek) olmak/.test(x));
+ if(n!=null){r.c=/(cinsiyet(i)?\s*:?\s*|^[\W\d]*)kadın/.test(k[n])?"K":"E";al("cinsiyet",n)}else if(!cb){if(/kadın/.test(b))r.c="K";else if(/erkek/.test(b))r.c="E"}
+ n=bul(x=>/1\d{2}\s*cm|1[.,]\d{2}\s*(m\b|metre)|1\d{2}\s*santim/.test(x)&&/boy|kısa/.test(x));
+ if(n!=null){const x=k[n];m=x.match(/(1\d{2})\s*cm\S*\s*(?:den|dan)?\s*(?:kısa|az)/)||x.match(/en az\s*(1\d{2})/)||x.match(/(1\d{2})\s*(?:cm|santim)/);if(m)r.h=+m[1];else if(m=x.match(/1[.,](\d{2})/))r.h=100+ +m[1];al("boy",n)}
+ n=bul(x=>/kilo/.test(x)&&/boy/.test(x));if(n!=null)r.kilo=S[n].slice(0,260);
+ n=bul(x=>/sürücü belge|ehliyet/.test(x));if(n!=null){const x=S[n];r.ehl=[...new Set([...x.matchAll(/(?:^|[\s(“"'/,-])(A1|A2|A|B1|BE|B|C1|CE|C|D1|DE|D|E|F|G)(?=[\s)”"',/-])/g)].map(q=>q[1]))];r.ehlHep=/ ve [A-G]\b/.test(x)&&!/veya/i.test(x);al("ehliyet",n);if(!r.ehl.length){r.ehl=null;r.not.push("Ehliyet sınıfı okunamadı.")}if(/(\d|bir|iki|üç|beş)\s*(\([^)]*\)\s*)?yıllık/i.test(x))r.not.push("Ehliyetin süresi de şart.")}
+ n=bul(x=>/güvenlik/.test(x)&&/kimlik kart|görevlisi kart/.test(x));if(n!=null){r.g=/silahlı/.test(k[n])&&!/silahsız/.test(k[n])?2:1;al("güvenlik kartı",n)}
+ n=bul(x=>/(tecrübe|deneyim|çalıştığını|çalışmış)/.test(x)&&/(\d+|bir|iki|üç|dört|beş|altı)\s*(\([^)]*\)\s*)?yıl/.test(x)&&!/üç yıllık görev yapmış/.test(x));if(n!=null){m=k[n].match(/en az\s*(?:fiilen\s*)?(\d+|bir|iki|üç|dört|beş|altı)\s*(?:\([^)]*\)\s*)?yıl/);r.d=m?(+m[1]||SAYI[m[1]]):1;al("deneyim",n)}
+ r.belge=S.filter((x,q)=>q>=oz&&/belge|sertifika|ruhsat/.test(k[q])&&/sahip ol/.test(k[q])&&!/sürücü belge|kimlik kart|görevlisi kart|askerlik|belgeleyemeyen|rapor|ibraz|mezuniyet belgesine/.test(k[q])).map(x=>x.slice(0,200));
+ n=bul(x=>/\b(e-)?(yds|yökdil|toefl|kpds)\b/.test(x));r.dil=n!=null;if(r.dil)al("yabancı dil",n);
+ n=bul(x=>/ikamet/.test(x)&&/(ilinde|ilçesinde|sınırları|ikamet ediyor|ikamet etmek)/.test(x));if(n!=null)r.ikamet=S[n].slice(0,260);
+ r.v=/vardiya|nöbet usul/.test(kc(T));r.ogrenci=/örgün[^\n]{0,60}(öğrenci|kayd)|aktif öğrenci/.test(kc(T+IT));
+ r.yer=(a.kontenjanList||[]).map(q=>{const u=kc(q.il),il=ILLER.find(z=>u.startsWith(kc(z)));return{il:il||(/türkiye geneli/.test(u)?"*":/merkez|genel müdürlük/.test(u)?"Ankara":"?"),ad:q.il,n:q.kontenjan}});
+ return r}
+
+const yas=(d,t)=>{const a=d.split("-").map(Number),b=t.slice(0,10).split("-").map(Number);return b[0]-a[0]-(b[1]<a[1]||b[1]==a[1]&&b[2]<a[2]?1:0)};
+const D_B=["B","C","D","E","C1","D1","BE","CE","DE"];
+const ehlVar=(p,e)=>p.ehl.includes(e)||e=="B"&&p.ehl.some(x=>D_B.includes(x));
+// 1 uygun, 2 belgesi eksik, 3 kontrol, 4 uygun değil, 5 mezuniyet şartı okunamadı
+function esle(r,i,p){const red=[],eks=[],not=[...r.not];
+ const yer=r.yer.filter(y=>y.il=="*"||y.il=="?"||p.iller.includes(y.il));
+ if(r.ikil&&p.ikamet){const v=yer.filter(y=>y.il==p.ikamet);if(!r.yer.some(y=>y.il==p.ikamet))red.push("İkamet ettiği ilde ("+p.ikamet+") bu kadro yok, ilde ikamet şart");else if(!v.length)red.push("Yalnızca oturduğu ilden ("+p.ikamet+") başvurabilir, o il seçili değil");yer.splice(0,yer.length,...v)}
+ else if(r.yer.length&&!yer.length)red.push("Seçilen illerde değil");
+ if(r.ikil&&!p.ikamet)not.push("Yalnızca oturduğun ilden başvurabilirsin, ikamet ilini seç.");
+ if(r.yer.some(y=>y.il=="*")&&!r.elle)not.push("Görev ili ilanda tek tek yazmıyor.");
+ if(r.os){if(!r.os.includes(p.ogr))red.push("Lise veya ön lisans mezunu isteniyor")}
+ else if(r.o!=null&&(r.enaz?p.ogr<r.o:p.ogr!=r.o))red.push(["İlkokul","Ortaokul","Lise","Ön lisans","Lisans"][r.o]+" mezunu isteniyor");
+ else if(r.al.mezuniyet&&!r.herhangi){const m=kc(r.al.mezuniyet),b=kc(p.bol).trim();if(!b)red.push("Belli bölüm istiyor: "+r.al.mezuniyet.slice(0,260));else if(!m.includes(b))red.push("Bölüm tutmuyor: "+r.al.mezuniyet.slice(0,260))}
+ if(r.p){if(p.puan==null)red.push("KPSS puanı gerekiyor");else if(p.ogr==r.o&&p.puan<r.p)red.push("En az "+r.p+" puan ("+r.tur+")")}
+ if(r.tur&&!r.p&&p.puan==null)not.push("KPSS "+r.tur+" puanı gerekiyor.");
+ if(r.tur&&!["P3","P93","P94"].includes(r.tur))not.push("Puan türü "+r.tur+", girilen puan bu türden olmalı.");
+ const ys=y=>{if(y.dt)return p.dogum>=y.dt;const t=y.ref=="bas"?i.basTarih:y.ref=="ocak"?i.bitTarih.slice(0,4)+"-01-01":i.bitTarih,a=yas(p.dogum,t);return a<y.y||y.gun&&a==y.y&&p.dogum.slice(5)==t.slice(5,10)};
+ if(r.yas||r.yasGenel){if(!p.dogum)not.push("Yaş şartı var, doğum tarihi girilmedi.");else if(r.yas&&!ys(r.yas))red.push("Yaş: "+r.yas.s.slice(0,160));else if(!r.yas&&!ys(r.yasGenel))not.push("İlanın genelinde yaş şartı geçiyor: "+r.yasGenel.s.slice(0,200))}
+ if(r.c){if(!p.cins)not.push((r.c=="K"?"Kadın":"Erkek")+" aday aranıyor, cinsiyet seçilmedi.");else if(p.cins!=r.c)red.push(r.c=="K"?"Kadın aday aranıyor":"Erkek aday aranıyor")}
+ if(r.h){if(!p.boy)not.push("Boy şartı var ("+r.h+" cm), boy girilmedi.");else if(p.boy<r.h)red.push("En az "+r.h+" cm boy")}
+ if(r.kilo)not.push("Boy-kilo şartı: "+r.kilo);
+ if(r.ehl){const v=r.ehl.filter(e=>ehlVar(p,e));if(r.ehlHep?v.length<r.ehl.length:!v.length)eks.push("Ehliyet: "+r.ehl.join(r.ehlHep?" ve ":" veya ")+" sınıfı")}
+ if(r.g&&p.kart<r.g)eks.push(r.g==2?"Silahlı özel güvenlik kartı":"Özel güvenlik kartı");
+ if(r.d){if((p.den||0)<r.d)red.push("En az "+r.d+" yıl ilgili deneyim");else not.push(r.d+" yıllık deneyim bu işte olmalı: "+r.al.deneyim.slice(0,140))}
+ for(const b of r.belge)eks.push("Belge: "+b);
+ if(r.dil)not.push("Yabancı dil şartı var.");
+ if(r.ikamet)not.push("İkamet: "+r.ikamet);
+ if(r.v&&!p.vard)red.push("Vardiyalı çalışma var");
+ if(r.ogrenci&&p.ogrenci)red.push("Örgün öğretim öğrencisi olmamak şart");
+ return{s:red.length?4:r.okunamadi?5:eks.length?2:not.length?3:1,red,eks,not,yer}}
+
+// Kadro listesi Kariyer Kapısı'nda olmayan ilanlar: şartları haber kaynaklarından elle tamamlandı
+const SAGLIK="Adana,21,0,18;Adıyaman,8,12,77;Afyonkarahisar,12,0,22;Ağrı,0,0,20;Amasya,0,0,12;Ankara,0,0,23;Antalya,29,23,251;Aydın,12,0,65;Balıkesir,0,0,85;Bartın,12,8,67;Bayburt,8,8,27;Bingöl,32,53,238;Burdur,0,0,11;Bursa,26,42,222;Çanakkale,0,0,18;Çorum,0,0,38;Diyarbakır,16,9,57;Düzce,0,7,56;Edirne,0,0,33;Gaziantep,7,11,0;Giresun,0,0,11;Hakkari,0,0,37;Hatay,0,9,23;İstanbul,65,42,1351;İzmir,34,8,54;Kahramanmaraş,17,32,113;Karaman,17,15,151;Kastamonu,0,0,35;Kırıkkale,0,0,18;Kırklareli,0,0,23;Kırşehir,31,25,143;Kocaeli,0,12,84;Konya,16,0,87;Kütahya,12,10,46;Malatya,0,0,36;Manisa,35,12,85;Mardin,0,0,37;Mersin,11,9,15;Muğla,12,0,65;Muş,9,12,63;Nevşehir,0,0,20;Niğde,0,0,34;Ordu,16,0,82;Osmaniye,8,12,111;Rize,87,167,762;Sakarya,95,112,897;Samsun,23,32,224;Siirt,27,29,227;Sivas,0,0,39;Şanlıurfa,37,28,233;Şırnak,12,12,85;Tekirdağ,12,12,113;Trabzon,77,102,523;Uşak,0,0,24;Yozgat,11,0,0;Zonguldak,9,9,18".split(";").map(x=>x.split(","));
+const sagYer=n=>SAGLIK.filter(x=>+x[n]).map(x=>({il:x[0],ad:x[0],n:+x[n]}));
+const elK=(ad,r)=>({a:{ilanBaslik:ad},r:{not:[],belge:[],al:{},yer:[],kpssYok:1,herhangi:true,elle:1,...r}}),yr=(il,n)=>[{il,ad:il=="*"?"Türkiye geneli":il,n}],YAS=(dt,s)=>({dt,s});
+const ISK="https://esube.iskur.gov.tr",S40=YAS("1986-12-22","22.12.1986 ve sonrası doğumlu olmak"),T31=YAS("1996-12-18","İlan tarihinde 31 yaşından gün almamış olmak"),TN=["Kabul edilen meslek lisesi / meslek yüksekokulu bölümünü ilandan kontrol et.","İkamet şartı var, 20 kadar ilde alım yapılıyor."],K36={y:35,gun:true,ref:"bit",s:"36 yaşından gün almamış olmak"};
+const EL={
+"e4593a8e-7d37-47f6-b284-f40018c9b3b9":[
+ elK("Temizlik görevlisi",{o:0,enaz:1,ikil:1,yas:S40,yer:sagYer(3),url:ISK,bilgi:"KPSS yok, noter kurası. Tek işyeri ve tek meslek seçilebiliyor."}),
+ elK("Güvenlik görevlisi (silahsız)",{o:1,enaz:1,ikil:1,yas:S40,g:1,yer:sagYer(2),url:ISK,bilgi:"KPSS yok, noter kurası. Tek işyeri ve tek meslek seçilebiliyor."}),
+ elK("Klinik destek elemanı",{o:2,ikil:1,yas:S40,herhangi:false,al:{mezuniyet:"Lisenin hemşire yardımcılığı, ebe yardımcılığı veya sağlık bakım teknisyenliği dalından mezun olmak"},yer:sagYer(1),url:ISK,bilgi:"KPSS yok, noter kurası."})],
+"8ca8433e-0245-4e67-b8e2-391d25512311":[elK("Tren teşkil işçisi",{os:[2,3],c:"E",yas:T31,yer:yr("*",57),url:ISK,not:TN,bilgi:"KPSS yok, noter kurası."}),elK("İstasyon operasyon işçisi",{os:[2,3],c:"E",yas:T31,yer:yr("İstanbul",20),url:ISK,not:TN,bilgi:"KPSS yok, noter kurası."})],
+"bb122087-4ebe-45f8-81b7-81511740466f":[
+ elK("Tahlisiyeci",{o:3,tur:"P93",yas:K36,d:1,al:{deneyim:"En az bir yıllık deniz hizmeti"},belge:["Gemici veya yağcı yeterlilik belgesi"],yer:yr("İstanbul",8),url:ISK}),
+ elK("Tahlisiyeci-şoför",{o:3,tur:"P93",yas:K36,ehl:["CE"],belge:["Gemici veya yağcı yeterlilik belgesi"],yer:yr("İstanbul",2),url:ISK}),
+ elK("Mühendis",{o:4,tur:"P3",yas:K36,herhangi:false,al:{mezuniyet:"Gemi mühendisliği, Gemi ve Deniz Teknolojisi Mühendisliği gibi ilanda sayılan bölümlerden mezun olmak"},yer:yr("?",1),url:ISK}),
+ elK("Deniz trafik operatörü",{o:4,tur:"P3",herhangi:false,al:{mezuniyet:"Denizcilik alanında lisans mezunu olmak"},belge:["Uzakyol kaptanı yeterlilik belgesi"],yer:yr("?",1),url:ISK})],
+"92135805-df9f-4c53-b2c8-4ef7f03e7595":[elK("Sözleşmeli er",{o:1,enaz:1,c:"E",yas:YAS("2001-01-02","Askerliğini yapanlarda 1 Ocak 2001'den sonra doğmuş olmak"),yer:yr("*",0),url:"https://personeltemin.msb.gov.tr",not:["Bazı kaynaklara göre ön başvuru 28 Aralık'ta bitiyor.","Askerlik, boy-kilo ve sağlık şartlarını kılavuzdan oku."]})],
+"fd2c023e-494f-4d6f-a5f5-d1248ec0f650":[elK("Uzman erbaş",{o:1,enaz:1,c:"E",yas:YAS("1999-01-01","1 Ocak 1999 ve sonrası doğmuş olmak"),yer:yr("*",0),url:"https://personeltemin.msb.gov.tr",not:["Bazı kaynaklara göre ön başvuru 28 Aralık'ta bitiyor.","Askerlik, boy-kilo, sağlık ve sınıfa göre mezuniyet şartını kılavuzdan oku."]})],
+"e6e1b388-fcb5-4bfc-9adf-412e0da757d3":[elK("Pilot sınıfı muvazzaf subay adayı",{o:4,yer:yr("*",0),url:"https://personeltemin.msb.gov.tr",not:["Yaş, bölüm, boy ve sağlık şartlarını kılavuzdan oku."]})],
+"1db8aa27-5562-4aba-9392-d02382e84c8f":[elK("Müfettiş yardımcısı",{o:4,yer:yr("*",3),not:["Yaş, bölüm ve KPSS şartını ilandan oku."]})]};
+
+{const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),V=window.ILANLAR||[],yeni=new Set(window.YENI||[]);
+let p={ogr:null,bol:"",puan:null,dogum:"",cins:"",boy:null,kart:0,den:null,ehl:[],ikamet:"",vard:true,ogrenci:false,iller:ILLER.slice()};
+try{const s=JSON.parse(localStorage.getItem("ilanbul-web"));if(s&&Array.isArray(s.iller))p={...p,...s}}catch{}
+const d=new Date,bug=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19),gun=t=>Math.round((Date.parse(t.slice(0,10))-Date.parse(bug.slice(0,10)))/864e5);
+const osymMi=v=>/ösym|merkezi yerleştirme/.test(kc(v.c+" "+v.i.ilanBaslik));
+const K=V.filter(v=>v.i&&v.i.bitTarih>bug).flatMap(v=>(v.a||[]).length?v.a.map(a=>({v,a,r:ayikla(a,v.i,v.a.length==1)})):osymMi(v)?[]:EL[v.g]?EL[v.g].map(x=>({v,...x})):[{v,...elK(v.i.ilanBaslik,{okunamadi:1,not:["Kadro ve şartlar ilan sayfasında yok."]})}]),AY=V.filter(v=>v.i&&v.i.bitTarih>bug&&!(v.a||[]).length&&osymMi(v)).sort((a,b)=>a.i.bitTarih.localeCompare(b.i.bitTarih));
+const hata=V.filter(v=>!v.i||!v.i.bitTarih).length;
+$("bilgi").textContent=V.length?`${V.length} ilan, ${K.length} kadro okundu. Son çekim: ${window.CEKIM||""}.`+(hata?` ${hata} ilan okunamadı.`:""):"İlanlar şu an yüklenemedi, biraz sonra yeniden dene.";
+$("ehl").innerHTML=["A2","B","C","D","E"].map(e=>`<button type="button" data-e="${e}">${e}</button>`).join("");
+$("ikamet").innerHTML+=ILLER.map(i=>`<option>${i}</option>`).join("");
+$("iller").innerHTML=ILLER.map(i=>`<label><input type="checkbox" value="${i}">${i}</label>`).join("");
+const tar=t=>t.slice(8,10)+"."+t.slice(5,7)+"."+t.slice(0,4)+" "+t.slice(11,16),link=g=>"https://kariyerkapisi.gov.tr/IlanDetay?i="+encodeURIComponent(g);
+const son=t=>{const g=gun(t);return`Son: ${tar(t)}, <span class="${g<4?"hot":""}">${g<1?"bugün bitiyor":g+" gün kaldı"}</span>`};
+function ciz(){for(const i of["ogr","bol","puan","dogum","cins","boy","kart","den","ikamet"])if(document.activeElement!==$(i))$(i).value=p[i]??"";$("vard").checked=p.vard;$("ogrenci").checked=p.ogrenci;
+ for(const b of document.querySelectorAll("[data-e]"))b.setAttribute("aria-pressed",p.ehl.includes(b.dataset.e));for(const c of $("iller").querySelectorAll("input"))c.checked=p.iller.includes(c.value);
+ const n=p.iller.length;$("ilo").textContent=n==81?"hepsi":n>70?"hepsi, hariç "+ILLER.filter(i=>!p.iller.includes(i)).join(", "):n<6?p.iller.join(", ")||"hiçbiri":n+" il";
+ const bos=p.ogr==null;$("bos").hidden=!bos;$("liste").hidden=bos;const G=[0,[],[],[],[],[]];if(!bos)for(const k of K){const e=esle(k.r,k.v.i,p);G[e.s].push([k,e])}
+ for(let s=1;s<6;s++){G[s].sort((a,b)=>a[0].v.i.bitTarih.localeCompare(b[0].v.i.bitTarih));$(s==5?"c6":"c"+s).textContent=G[s].length;$(s==5?"l6":"l"+s).innerHTML=G[s].map(([k,e])=>{const y=e.yer.length?e.yer:k.r.yer,li=[...e.red,...e.eks.map(x=>"Eksik: "+x),...(s==4?[]:e.not)];
+  return`<article class="k"><div class="n">${y.reduce((t,q)=>t+(+q.n||0),0)||"–"}<small>kişi</small></div><div><h3>${esc(k.a.ilanBaslik)} ${yeni.has(k.v.g)?'<span class="yeni">Yeni</span>':""}</h3><p>${esc(k.v.i.kurumAdi)}, ${esc(y.map(q=>q.ad).join(", "))}</p>${k.r.bilgi?`<p class="t">${esc(k.r.bilgi)}</p>`:""}${li.length?`<ul>${li.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<p class="t">${son(k.v.i.bitTarih)} · <a href="${link(k.v.g)}" target="_blank" rel="noopener">Resmî ilan</a>${k.r.url?` · <a href="${k.r.url}" target="_blank" rel="noopener">Başvuru yeri</a>`:""}</p><details><summary>İlandaki cümleler</summary><ul>${Object.entries(k.r.al).map(([a,c])=>`<li><b>${esc(a)}:</b> ${esc(c)}</li>`).join("")}${k.r.elle?"<li>Şartlar haber kaynaklarından tamamlandı, resmî metinle karşılaştırın.</li>":k.r.al["yaş"]||k.r.yasGenel?"":"<li><b>yaş:</b> metinde yaş şartı bulunmadı</li>"}</ul></details></div></article>`}).join("")||'<p style="padding-block:12px">Kadro çıkmadı.</p>'}
+ $("osym").hidden=!AY.length;if(AY.length)$("git").textContent=bos?"Mezuniyetini seç":G[1].length+" uygun, "+(G[2].length+G[3].length)+" bakılacak kadroyu gör";$("l5").innerHTML=`<p style="padding-block:8px">Bu kurumlar personelini tek bir işlemle, ÖSYM tercihiyle alıyor. Tek tek başvurulmaz: ÖSYM sitesinde tercih listesi yapılır, puana göre yerleştirilir.</p><p>${son(AY[0].i.bitTarih)}</p><p style="padding-block:8px"><a href="https://ais.osym.gov.tr" target="_blank" rel="noopener"><b>ÖSYM'de tercih yap</b></a></p><details><summary>${AY.length} kurum duyurusu</summary><ul>${AY.map(v=>`<li><a href="${link(v.g)}" target="_blank" rel="noopener">${esc(v.i.kurumAdi)}</a></li>`).join("")}</ul></details>`;
+ try{localStorage.setItem("ilanbul-web",JSON.stringify(p))}catch{}}
+$("f").addEventListener("input",e=>{const t=e.target,i=t.id;if(t.type=="checkbox"&&!i)p.iller=ILLER.filter(x=>x==t.value?t.checked:p.iller.includes(x));else if(t.type=="checkbox")p[i]=t.checked;else p[i]=["puan","boy","den"].includes(i)?(t.value===""?null:+t.value):i=="ogr"?(t.value===""?null:+t.value):i=="kart"?+t.value:t.value;ciz()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.e)p.ehl=p.ehl.includes(b.dataset.e)?p.ehl.filter(x=>x!=b.dataset.e):[...p.ehl,b.dataset.e];if(b.id=="hep")p.iller=ILLER.slice();if(b.id=="hic")p.iller=[];ciz()});ciz()}
+</script></body></html>
